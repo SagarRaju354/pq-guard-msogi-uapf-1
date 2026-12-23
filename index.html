@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PQ Guard · Enhanced Power Quality Control (MSOGI-FLL + Notch Filter)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP TELEMETRY HEADER (PME-inspired) -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="currentColor" opacity="0.16"/>
+          <path d="M4 14h4l2.2-6 3.6 12 2.4-8 2 2H24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">PQ Guard <span class="brand-pill">MSOGI-FLL + NF</span></div>
+        <div class="brand-sub">Grid-Tied PVG-UAPF &amp; Smart Power Quality Monitoring</div>
+      </div>
+    </div>
+
+    <div class="header-counters" role="group" aria-label="Power quality event counters">
+      <button class="counter-chip crit" data-jump-tab="alerts" title="View critical events">
+        <span class="dot"></span><span id="hdr-crit">0</span><small>Critical</small>
+      </button>
+      <button class="counter-chip warn" data-jump-tab="alerts" title="View warning events">
+        <span class="dot"></span><span id="hdr-warn">0</span><small>Warning</small>
+      </button>
+      <button class="counter-chip info" data-jump-tab="alerts" title="View info events">
+        <span class="dot"></span><span id="hdr-info">0</span><small>Info</small>
+      </button>
+      <button class="counter-chip total" data-jump-tab="alerts" title="View all events">
+        <span id="hdr-total">0</span><small>Events</small>
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <div id="status-badge" class="status-badge normal" role="status" aria-live="polite">
+        <span class="pulse-dot"></span>
+        <span id="status-badge-text">NORMAL</span>
+      </div>
+      <button id="btn-comp-toggle" class="btn-toggle active" title="Toggle UAPF Active Compensation ON or BYPASS">
+        <span class="toggle-led"></span>
+        <span id="comp-toggle-label">UAPF: ON</span>
+      </button>
+      <button id="btn-theme" class="btn-icon" title="Toggle light / dark theme" aria-label="Toggle theme">
+        <span id="theme-icon">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PRIMARY NAVIGATION & SCENARIO STRIP -->
+  <div class="subbar">
+    <nav class="tabs" role="tablist" aria-label="Workspace sections">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Dashboard</button>
+      <button class="tab" data-tab="waveforms" role="tab" aria-selected="false">Live Waveforms</button>
+      <button class="tab" data-tab="fft" role="tab" aria-selected="false">FFT &amp; THD</button>
+      <button class="tab" data-tab="bode" role="tab" aria-selected="false">Filter &amp; Bode Lab</button>
+      <button class="tab" data-tab="alerts" role="tab" aria-selected="false">Alert Center <span id="nav-alert-count" class="nav-badge">0</span></button>
+      <button class="tab" data-tab="benchmarks" role="tab" aria-selected="false">Paper &amp; Report</button>
+    </nav>
+
+    <div class="scenario-strip">
+      <label class="inline-select">
+        <span>Scenario</span>
+        <select id="sel-scenario" aria-label="Select simulation scenario"></select>
+      </label>
+      <label class="inline-select">
+        <span>Controller</span>
+        <select id="sel-filter" aria-label="Select filter controller">
+          <option value="MSOGI" selected>MSOGI + Notch (Proposed)</option>
+          <option value="ESOGI">ESOGI-FLL</option>
+          <option value="SOGI">SOGI-FLL</option>
+        </select>
+      </label>
+      <button id="btn-export-csv" class="btn-secondary btn-sm" title="Export monitoring time-series as CSV">Export CSV</button>
+      <button id="btn-export-json" class="btn-secondary btn-sm" title="Export full PQ report as JSON">JSON</button>
+    </div>
+  </div>
+
+  <!-- AUTOMATIC WARNING BANNER (shown dynamically when poor PQ or fault detected) -->
+  <div id="auto-warning-banner" class="warning-banner hidden" role="alert">
+    <div class="wb-left">
+      <span id="wb-icon" class="wb-icon">!</span>
+      <div>
+        <div id="wb-title" class="wb-title">Automatic Power Quality Warning</div>
+        <div id="wb-detail" class="wb-detail"></div>
+      </div>
+    </div>
+    <div class="wb-right">
+      <button id="wb-mitigate-btn" class="btn-sm btn-primary hidden">Enable UAPF Compensation</button>
+      <button id="wb-view-alerts" class="btn-sm btn-ghost">Inspect Alerts</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="container">
+    <!-- Loading shimmer bar -->
+    <div id="loading-bar" class="loading-bar hidden"></div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: SMART MONITORING DASHBOARD (PME-inspired)                 -->
+    <!-- ================================================================ -->
+    <section id="tab-overview" class="tab-panel active">
+      <!-- Quick demo scenario buttons matching project.pdf expected outputs -->
+      <div class="demo-bar">
+        <span class="demo-label">Expected Output Quick Demos:</span>
+        <button class="demo-chip" data-demo='{"scenario":"normal","filter_type":"MSOGI","compensation_enabled":true}'>Normal Waveform</button>
+        <button class="demo-chip" data-demo='{"scenario":"harmonics","filter_type":"MSOGI","compensation_enabled":false}'>Distorted (No Filter Alert)</button>
+        <button class="demo-chip" data-demo='{"scenario":"harmonics","filter_type":"MSOGI","compensation_enabled":true}'>Compensated (MSOGI)</button>
+        <button class="demo-chip" data-demo='{"scenario":"sag_swell","filter_type":"MSOGI","compensation_enabled":true}'>40% Sag &amp; Swell</button>
+        <button class="demo-chip" data-demo='{"scenario":"irradiance","filter_type":"MSOGI","compensation_enabled":true}'>Cloudy PV / DSTATCOM</button>
+        <button class="demo-chip" data-demo='{"scenario":"dc_offset","filter_type":"SOGI","compensation_enabled":true}'>5A DC Offset (SOGI Fault)</button>
+        <button class="demo-chip" data-demo='{"scenario":"dc_offset","filter_type":"MSOGI","compensation_enabled":true}'>5A DC Offset (MSOGI Fix)</button>
+      </div>
+
+      <!-- KPI Hero Strip -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-head">
+            <span>System Health</span>
+            <span id="kpi-state-pill" class="mini-pill pass">NORMAL</span>
+          </div>
+          <div class="health-row">
+            <svg id="gauge-health" viewBox="0 0 80 80" width="66" height="66"></svg>
+            <div>
+              <div class="kpi-val"><span id="kpi-health">98</span><small>/100</small></div>
+              <div id="kpi-mode" class="kpi-foot">PV Exporting + Filtering</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-head">
+            <span>Load Voltage THD</span>
+            <span id="kpi-vthd-badge" class="mini-pill pass">IEEE-519 ✓</span>
+          </div>
+          <div class="kpi-val"><span id="kpi-vthd-after">0.00</span><small>%</small></div>
+          <div class="kpi-compare">
+            <span>Before: <strong id="kpi-vthd-before">0.00%</strong></span>
+            <span id="kpi-vthd-red" class="delta good">—</span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-head">
+            <span>Grid Current THD</span>
+            <span id="kpi-ithd-badge" class="mini-pill pass">IEEE-519 ✓</span>
+          </div>
+          <div class="kpi-val"><span id="kpi-ithd-after">0.00</span><small>%</small></div>
+          <div class="kpi-compare">
+            <span>Before: <strong id="kpi-ithd-before">0.00%</strong></span>
+            <span id="kpi-ithd-red" class="delta good">—</span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-head">
+            <span>Grid Power Factor</span>
+            <span id="kpi-pf-badge" class="mini-pill pass">≥ 0.95</span>
+          </div>
+          <div class="kpi-val"><span id="kpi-pf-comp">1.000</span><small id="kpi-dpf-note">DPF 1.000</small></div>
+          <div class="kpi-compare">
+            <span>Uncomp: <strong id="kpi-pf-uncomp">0.857</strong></span>
+            <span id="kpi-pf-state" class="delta good">UPF</span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-head">
+            <span>Voltage Range (pu)</span>
+            <span id="kpi-sag-badge" class="mini-pill pass">No Fault</span>
+          </div>
+          <div class="kpi-val"><span id="kpi-vg-rms">239.6</span><small>V<sub>rms</sub></small></div>
+          <div class="kpi-compare">
+            <span>Grid: <strong id="kpi-vg-pu">1.00–1.00</strong></span>
+            <span>Load: <strong id="kpi-vl-pu">1.00–1.00</strong></span>
+          </div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-head">
+            <span>DC Bus &amp; PV Power</span>
+            <span class="mini-pill neutral">Ref 725 V</span>
+          </div>
+          <div class="kpi-val"><span id="kpi-vdc">725.0</span><small>V<sub>dc</sub></small></div>
+          <div class="kpi-compare">
+            <span>PV: <strong id="kpi-ppvg">41.0 kW</strong></span>
+            <span>Grid: <strong id="kpi-pgrid">-19.6 kW</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PME 2×3 SMART MONITORING GRID (directly mirrors project.pdf page 1) -->
+      <div class="pme-grid">
+        <div class="card pme-card">
+          <div class="card-head">
+            <h3>Power Quality Events</h3>
+            <span class="chip-muted">Distribution</span>
+          </div>
+          <div class="donut-layout">
+            <svg id="chart-events-donut" viewBox="0 0 180 180" width="160" height="160"></svg>
+            <div id="legend-events-donut" class="donut-legend"></div>
+          </div>
+        </div>
+
+        <div class="card pme-card">
+          <div class="card-head">
+            <h3>Likely Impact Events</h3>
+            <span class="chip-muted">Mitigation Rate</span>
+          </div>
+          <div class="impact-layout">
+            <svg id="chart-impact-donut" viewBox="0 0 180 180" width="160" height="160"></svg>
+            <div class="impact-stat">
+              <div id="impact-big-num" class="big-count">0</div>
+              <div class="impact-sub">Total Events</div>
+              <div id="impact-legend" class="compact-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card pme-card">
+          <div class="card-head">
+            <h3>Event Source Attribution</h3>
+            <span class="chip-muted">External / Internal</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="chart-attribution" viewBox="0 0 360 190" class="resp-svg"></svg>
+          </div>
+        </div>
+
+        <div class="card pme-card">
+          <div class="card-head">
+            <h3>Power Factor Trend</h3>
+            <span class="chip-muted">Target ≥ 0.95</span>
+          </div>
+          <div class="canvas-wrap h-190">
+            <canvas id="cv-trend-pf"></canvas>
+          </div>
+        </div>
+
+        <div class="card pme-card">
+          <div class="card-head">
+            <h3>Harmonics (THD Before vs After)</h3>
+            <span class="chip-muted">IEEE-519 Limit 5%</span>
+          </div>
+          <div class="canvas-wrap h-190">
+            <canvas id="cv-trend-thd"></canvas>
+          </div>
+        </div>
+
+        <div class="card pme-card">
+          <div class="card-head">
+            <h3>Unbalance &amp; RMS Voltage</h3>
+            <span class="chip-muted">IEEE 1159 Envelope</span>
+          </div>
+          <div class="canvas-wrap h-190">
+            <canvas id="cv-trend-unb"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Live Voltage Preview & Power Flow Strip -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Live Comparison: Normal vs Distorted vs Compensated Voltage (Phase R)</h3>
+            <button class="btn-link" data-jump-tab="waveforms">Open Full Oscilloscope →</button>
+          </div>
+          <div class="canvas-wrap h-210">
+            <canvas id="cv-overview-wave"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>PVG-UAPF Power Flow &amp; Operating State</h3>
+            <span id="overview-scenario-code" class="chip-muted">IV-A</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="svg-powerflow" viewBox="0 0 460 195" class="resp-svg"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: LIVE WAVEFORMS & INTERACTIVE OSCILLOSCOPE                 -->
+    <!-- ================================================================ -->
+    <section id="tab-waveforms" class="tab-panel">
+      <div class="card control-toolbar">
+        <div class="toolbar-row">
+          <button id="btn-play" class="btn-primary btn-sm">▶ Live Sweep</button>
+          <label class="inline-ctrl">
+            <span>Speed</span>
+            <select id="sel-speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <label class="inline-ctrl grow">
+            <span>Window</span>
+            <input id="rng-zoom" type="range" min="40" max="440" value="220" step="10" />
+            <span id="lbl-zoom" class="mono">220 ms</span>
+          </label>
+          <label class="inline-ctrl grow">
+            <span>Offset</span>
+            <input id="rng-offset" type="range" min="0" max="300" value="80" step="5" />
+            <span id="lbl-offset" class="mono">80 ms</span>
+          </label>
+          <div class="check-group">
+            <label><input type="checkbox" id="chk-ph-r" checked /><span class="ph-tag r">R</span></label>
+            <label><input type="checkbox" id="chk-ph-y" checked /><span class="ph-tag y">Y</span></label>
+            <label><input type="checkbox" id="chk-ph-b" checked /><span class="ph-tag b">B</span></label>
+            <label><input type="checkbox" id="chk-norm-ref" checked /><span>Normal Ref</span></label>
+            <label><input type="checkbox" id="chk-ripple" checked /><span>SW Ripple</span></label>
+          </div>
+        </div>
+        <div id="scope-readout" class="scope-readout mono">
+          Hover any oscilloscope trace to inspect synchronized instantaneous voltage, current, DC bus, and power values.
+        </div>
+      </div>
+
+      <!-- Custom Disturbance Drawer -->
+      <details id="custom-drawer" class="card drawer">
+        <summary>
+          <span>⚙ Custom Disturbance &amp; Parameter Lab Controls</span>
+          <span class="chip-muted">Adjust harmonics, sag/swell, irradiance, DC offset, unbalance &amp; filter gains</span>
+        </summary>
+        <div class="sliders-grid">
+          <label class="slider-item"><span>3rd Harmonic <strong id="val-h3">22%</strong></span><input type="range" id="sl-h3" min="0" max="45" value="22" step="1" /></label>
+          <label class="slider-item"><span>5th Harmonic <strong id="val-h5">26%</strong></span><input type="range" id="sl-h5" min="0" max="45" value="26" step="1" /></label>
+          <label class="slider-item"><span>7th Harmonic <strong id="val-h7">18%</strong></span><input type="range" id="sl-h7" min="0" max="35" value="18" step="1" /></label>
+          <label class="slider-item"><span>11th Harmonic <strong id="val-h11">12%</strong></span><input type="range" id="sl-h11" min="0" max="25" value="12" step="1" /></label>
+          <label class="slider-item"><span>Sag Depth <strong id="val-sag">40%</strong></span><input type="range" id="sl-sag" min="0" max="80" value="40" step="2" /></label>
+          <label class="slider-item"><span>Swell Height <strong id="val-swell">40%</strong></span><input type="range" id="sl-swell" min="0" max="60" value="40" step="2" /></label>
+          <label class="slider-item"><span>Solar Irradiance <strong id="val-irr">1000 W/m²</strong></span><input type="range" id="sl-irr" min="0" max="1000" value="1000" step="50" /></label>
+          <label class="slider-item"><span>Sensor DC Offset <strong id="val-dcoff">0.0 A</strong></span><input type="range" id="sl-dcoff" min="-12" max="12" value="0" step="0.5" /></label>
+          <label class="slider-item"><span>Load Lag Angle <strong id="val-phi">26°</strong></span><input type="range" id="sl-phi" min="0" max="50" value="26" step="1" /></label>
+          <label class="slider-item checkbox-slider"><input type="checkbox" id="chk-unbal" /><span>Disconnect Phase R Load (Unbalance)</span></label>
+          <div class="slider-actions">
+            <button id="btn-apply-custom" class="btn-primary btn-sm">Apply in Custom Lab</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="scopes-stack">
+        <div class="card scope-card">
+          <div class="card-head">
+            <h3>1. Grid Voltage v<sub>gryb</sub> (Distorted / Fault Input)</h3>
+            <span class="scope-meta" id="meta-vg">V<sub>L-L</sub> = 415 V · 50 Hz</span>
+          </div>
+          <div class="canvas-wrap h-180"><canvas id="cv-sc-vg"></canvas></div>
+        </div>
+
+        <div class="card scope-card">
+          <div class="card-head">
+            <h3>2. SAPF Injected Compensating Voltage v<sub>cryb</sub></h3>
+            <span class="scope-meta">In-phase during sag · Out-of-phase during swell · Anti-harmonic</span>
+          </div>
+          <div class="canvas-wrap h-160"><canvas id="cv-sc-vc"></canvas></div>
+        </div>
+
+        <div class="card scope-card">
+          <div class="card-head">
+            <h3>3. Load Voltage v<sub>lryb</sub> (After Compensation)</h3>
+            <span class="scope-meta" id="meta-vl">Restored sinusoidal output</span>
+          </div>
+          <div class="canvas-wrap h-180"><canvas id="cv-sc-vl"></canvas></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card scope-card">
+            <div class="card-head">
+              <h3>4. Nonlinear Load Current i<sub>lryb</sub></h3>
+              <span class="scope-meta">Diode rectifier + RL load</span>
+            </div>
+            <div class="canvas-wrap h-170"><canvas id="cv-sc-il"></canvas></div>
+          </div>
+          <div class="card scope-card">
+            <div class="card-head">
+              <h3>5. Compensated Grid Current i<sub>gryb</sub></h3>
+              <span class="scope-meta">PAPF sinusoidal UPF tracking</span>
+            </div>
+            <div class="canvas-wrap h-170"><canvas id="cv-sc-ig"></canvas></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card scope-card">
+            <div class="card-head">
+              <h3>6. DC Bus Voltage v<sub>dc</sub> (Target 725 V)</h3>
+              <span class="scope-meta" id="meta-vdc">C<sub>dc</sub> = 9400 µF · PI Regulator</span>
+            </div>
+            <div class="canvas-wrap h-155"><canvas id="cv-sc-vdc"></canvas></div>
+          </div>
+          <div class="card scope-card">
+            <div class="card-head">
+              <h3>7. Dynamic Active Power Sharing (P<sub>pvg</sub>, P<sub>load</sub>, P<sub>grid</sub>)</h3>
+              <span class="scope-meta">Negative P<sub>grid</sub> = PV export to grid</span>
+            </div>
+            <div class="canvas-wrap h-155"><canvas id="cv-sc-pow"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: FFT HARMONIC SPECTRUM & THD ANALYSIS                      -->
+    <!-- ================================================================ -->
+    <section id="tab-fft" class="tab-panel">
+      <div class="kpi-grid four-col">
+        <div class="card kpi-card">
+          <div class="kpi-head"><span>Voltage THD (Before)</span><span class="mini-pill crit">Uncomp.</span></div>
+          <div class="kpi-val"><span id="fft-vb-thd">0.00</span><small>%</small></div>
+          <div class="kpi-foot">Fundamental: <span id="fft-vb-f1">—</span> V<sub>pk</sub></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-head"><span>Voltage THD (After)</span><span id="fft-va-pill" class="mini-pill pass">PASS</span></div>
+          <div class="kpi-val"><span id="fft-va-thd">0.00</span><small>%</small></div>
+          <div class="kpi-foot">Fundamental: <span id="fft-va-f1">—</span> V<sub>pk</sub></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-head"><span>Current THD (Before)</span><span class="mini-pill crit">Uncomp.</span></div>
+          <div class="kpi-val"><span id="fft-ib-thd">0.00</span><small>%</small></div>
+          <div class="kpi-foot">Phase: <span id="fft-i-phase">R</span> · Fund: <span id="fft-ib-f1">—</span> A<sub>pk</sub></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-head"><span>Current THD (After)</span><span id="fft-ia-pill" class="mini-pill pass">PASS</span></div>
+          <div class="kpi-val"><span id="fft-ia-thd">0.00</span><small>%</small></div>
+          <div class="kpi-foot">DC Offset: <span id="fft-ia-dc">0.00</span> A</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Voltage Harmonic Spectrum (Orders 2–25)</h3>
+            <span id="fft-win-lbl" class="chip-muted">Window: —</span>
+          </div>
+          <div class="canvas-wrap h-240"><canvas id="cv-fft-v"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Current Harmonic Spectrum (Orders 2–25)</h3>
+            <span class="chip-muted">Before vs After (% of Fundamental)</span>
+          </div>
+          <div class="canvas-wrap h-240"><canvas id="cv-fft-i"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>2-Cycle Waveform Overlay (Normal vs Distorted vs Compensated)</h3>
+          <span class="chip-muted">Exact FFT inspection window</span>
+        </div>
+        <div class="canvas-wrap h-200"><canvas id="cv-fft-wave"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Harmonic Order Breakdown Table (IEEE-519 Reference)</h3>
+          <span class="chip-muted">Values as % of 50 Hz Fundamental</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tbl-harmonics">
+            <thead>
+              <tr>
+                <th>Order</th><th>Freq (Hz)</th><th>V Before (%)</th><th>V After (%)</th><th>V Attenuation</th>
+                <th>I Before (%)</th><th>I After (%)</th><th>I Attenuation</th><th>IEEE-519 (5%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: FILTER DESIGN, BODE ANALYZER & COMPARISON LAB             -->
+    <!-- ================================================================ -->
+    <section id="tab-bode" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h3>MSOGI-FLL + Notch Filter Interactive Tuning (Eq. 1–8)</h3>
+          <div class="btn-row">
+            <button id="btn-reset-bode" class="btn-secondary btn-sm">Reset Optimal (1.414, 0.707, 314.16)</button>
+            <button id="btn-run-compare" class="btn-primary btn-sm">Run SOGI vs ESOGI vs MSOGI</button>
+          </div>
+        </div>
+        <div class="sliders-grid three-col">
+          <label class="slider-item">
+            <span>SOGI Damping Factor <strong>m</strong>: <span id="val-m" class="mono">1.414</span></span>
+            <input type="range" id="sl-m" min="0.3" max="3.0" step="0.05" value="1.414" />
+            <small>Controls bandwidth &amp; convergence speed</small>
+          </label>
+          <label class="slider-item">
+            <span>Notch Damping Factor <strong>k</strong>: <span id="val-k" class="mono">0.707</span></span>
+            <input type="range" id="sl-k" min="0.1" max="2.0" step="0.02" value="0.707" />
+            <small>Controls notch sharpness vs transient damping</small>
+          </label>
+          <label class="slider-item">
+            <span>Natural Frequency <strong>ω<sub>n</sub></strong>: <span id="val-wn" class="mono">314.16</span> rad/s</span>
+            <input type="range" id="sl-wn" min="280" max="350" step="0.5" value="314.16" />
+            <small>Fundamental resonance (50 Hz = 100π)</small>
+          </label>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>In-Phase Transfer Function G<sub>IP</sub>(s) Bode</h3><span class="chip-muted">SOGI / ESOGI / MSOGI</span></div>
+          <div class="canvas-wrap h-270"><canvas id="cv-bode-ip"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Quadrature Transfer Function G<sub>QP</sub>(s) Bode</h3><span class="chip-muted">SOGI / ESOGI / MSOGI</span></div>
+          <div class="canvas-wrap h-270"><canvas id="cv-bode-qp"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Filter Comparison Results -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Live Controller Comparison (Current Scenario)</h3>
+            <span class="chip-muted" id="cmp-scenario-tag">Click Run to update</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tbl-compare">
+              <thead>
+                <tr>
+                  <th>Controller</th><th>V THD (%)</th><th>I THD (%)</th><th>PF</th><th>DC Res. (A)</th><th>Conv. (ms)</th><th>IEEE-519</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Quadrature Current i<sub>qr</sub> Estimation (DC Offset &amp; Settling)</h3>
+            <span class="chip-muted">Live Eq. (1–8) Simulation (Fig. 10–12)</span>
+          </div>
+          <div class="canvas-wrap h-220"><canvas id="cv-compare-iqr"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Analytical Stability & Rejection + Block Diagram -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>Exact Stability Margins &amp; Harmonic Rejection (Live)</h3><span class="chip-muted">Computed from Eq. (1–8)</span></div>
+          <div class="table-wrap">
+            <table class="data-table" id="tbl-stability">
+              <thead>
+                <tr><th>Controller</th><th>G<sub>IP</sub> GM</th><th>G<sub>IP</sub> PM</th><th>G<sub>IP</sub> Poles</th><th>G<sub>QP</sub> GM</th><th>G<sub>QP</sub> PM</th><th>G<sub>QP</sub> Poles</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-wrap mt-sm">
+            <table class="data-table" id="tbl-bode-rej">
+              <thead>
+                <tr><th>Freq</th><th>IP SOGI</th><th>IP MSOGI</th><th>QP SOGI</th><th>QP ESOGI</th><th>QP MSOGI</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Interactive Sensitivity Sweep (Table 8 Live Run)</h3>
+            <button id="btn-run-sens" class="btn-secondary btn-sm">Run Sweep</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tbl-sensitivity">
+              <thead>
+                <tr><th>m</th><th>k</th><th>ω<sub>n</sub></th><th>Live I THD (%)</th><th>Paper THD (%)</th><th>Live Conv.</th><th>Paper Conv.</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>MSOGI-FLL + Notch Filter &amp; PVG-UAPF Control Architecture</h3><span class="chip-muted">Fig. 1 &amp; Fig. 2 Block Diagram</span></div>
+        <div class="svg-wrap">
+          <svg id="svg-architecture" viewBox="0 0 920 220" class="resp-svg"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: SMART ALERT CENTER & EVENT LOG                            -->
+    <!-- ================================================================ -->
+    <section id="tab-alerts" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Automatic Power Quality Warning Log</h3>
+            <div class="sub-note">Continuously evaluates IEEE-519 harmonics, IEEE 1159 sags/swells/interruptions, unbalance, DC offset, power factor, and DC link stability.</div>
+          </div>
+          <div class="btn-row">
+            <label class="inline-ctrl"><input type="checkbox" id="chk-audio-alert" /><span>Audio Warning Beep</span></label>
+            <button id="btn-alert-csv" class="btn-secondary btn-sm">Download CSV</button>
+            <button id="btn-alert-json" class="btn-secondary btn-sm">Download JSON</button>
+          </div>
+        </div>
+
+        <div class="filter-chips" id="alert-filters">
+          <button class="filter-chip active" data-sev="ALL">All</button>
+          <button class="filter-chip crit" data-sev="CRITICAL">Critical</button>
+          <button class="filter-chip warn" data-sev="WARNING">Warning</button>
+          <button class="filter-chip info" data-sev="INFO">Info</button>
+          <button class="filter-chip" data-sev="UNMIT">Active Unmitigated</button>
+          <button class="filter-chip" data-sev="MIT">Mitigated by UAPF</button>
+        </div>
+
+        <div class="table-wrap mt-sm">
+          <table class="data-table" id="tbl-alerts">
+            <thead>
+              <tr>
+                <th>ID</th><th>Severity</th><th>Category</th><th>Window (ms)</th><th>Source</th>
+                <th>Measured</th><th>Threshold</th><th>Status</th><th>Action / Diagnosis</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Normal vs Abnormal Operating Condition Matrix</h3><span class="chip-muted">project.pdf Requirement #6</span></div>
+        <div class="cond-grid" id="condition-matrix"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 6: PAPER BENCHMARKS, EXISTING VS PROPOSED & REPORT GALLERY   -->
+    <!-- ================================================================ -->
+    <section id="tab-benchmarks" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>Existing Project vs Proposed Project</h3><span class="chip-muted">project.pdf</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Capability</th><th>Existing Paper (2025)</th><th>Proposed Extension</th></tr></thead>
+              <tbody>
+                <tr><td>Harmonic Reduction</td><td class="ok-txt">Yes (MSOGI-FLL)</td><td class="ok-txt">Yes (MSOGI-FLL + FFT)</td></tr>
+                <tr><td>Voltage Compensation</td><td class="ok-txt">Yes (SAPF)</td><td class="ok-txt">Yes (SAPF + Live View)</td></tr>
+                <tr><td>Power Factor Improvement</td><td class="ok-txt">Yes (PAPF UPF)</td><td class="ok-txt">Yes (True PF &amp; DPF Tracked)</td></tr>
+                <tr><td>MSOGI &amp; Notch Filter</td><td class="ok-txt">Yes</td><td class="ok-txt">Yes + Interactive Bode Lab</td></tr>
+                <tr><td>Smart Monitoring System</td><td class="muted-txt">Not included</td><td class="ok-txt"><strong>Continuous V/I, THD, Sag/Swell, PF</strong></td></tr>
+                <tr><td>Automatic Warnings / Alerts</td><td class="muted-txt">Not included</td><td class="ok-txt"><strong>IEEE-519 / 1159 Alert Engine + CSV</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Free Open-Source Stack (Zero Paid Licenses)</h3><span class="chip-muted">MATLAB Alternative</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>project.pdf Tool (Paid)</th><th>Free Replacement Used Here</th></tr></thead>
+              <tbody>
+                <tr><td>MATLAB</td><td>Python 3 + NumPy + SciPy + SymPy</td></tr>
+                <tr><td>Simulink</td><td>Discrete-time Tustin PVG-UAPF Engine (<code>uapf_engine.py</code>)</td></tr>
+                <tr><td>Simscape Electrical</td><td>SAPF/PAPF/DC-Bus Physics + Companion GNU Octave <code>.m</code></td></tr>
+                <tr><td>Power Monitoring Expert</td><td>Interactive FastAPI + Canvas/SVG Web Dashboard</td></tr>
+                <tr><td>OPAL-RT Report Plots</td><td>Matplotlib PNG Figures + JSON/CSV Export</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Method Transparency &amp; Analytical Notes</h3><span class="chip-muted">Engineering Verification</span></div>
+        <ul id="method-notes-list" class="notes-list"></ul>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>Published IEEE Paper Table 6: THD Comparison</h3><span class="chip-muted">IEEE Access 2025</span></div>
+          <div class="table-wrap">
+            <table class="data-table" id="tbl-paper6">
+              <thead><tr><th>Scenario</th><th>Metric</th><th>SOGI</th><th>ESOGI</th><th>Proposed MSOGI</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Design Parameters (Table 1) &amp; Power Sharing (Table 5)</h3><span class="chip-muted">415 V · 50 Hz · 725 V<sub>dc</sub></span></div>
+          <div class="param-grid" id="param-grid"></div>
+          <div class="table-wrap mt-sm">
+            <table class="data-table" id="tbl-paper5">
+              <thead><tr><th>Interval (s)</th><th>G (W/m²)</th><th>P<sub>load</sub> (kW)</th><th>P<sub>grid</sub> (kW)</th><th>P<sub>pvg</sub> (kW)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Generated Matplotlib Report Figures (<code>/results/</code>)</h3><span class="chip-muted">Ready for project report &amp; presentation</span></div>
+        <div class="gallery-grid">
+          <figure><img src="/results/fig1_bode_analysis.png" alt="Bode Analysis Plot" loading="lazy"/><figcaption>Fig. 1 — Exact Analytical Bode Analysis (SOGI vs ESOGI vs MSOGI-NF)</figcaption></figure>
+          <figure><img src="/results/fig2_harmonics_compensation.png" alt="Grid Harmonics Compensation Plot" loading="lazy"/><figcaption>Fig. 2 — Scenario IV-A Grid Voltage Harmonics &amp; Active Filtering</figcaption></figure>
+          <figure><img src="/results/fig3_sag_swell.png" alt="Voltage Sag and Swell Plot" loading="lazy"/><figcaption>Fig. 3 — Scenario IV-B Asymmetrical 40% Voltage Sag &amp; Swell</figcaption></figure>
+          <figure><img src="/results/fig4_irradiance_power_pf.png" alt="Variable Irradiance Power Flow Plot" loading="lazy"/><figcaption>Fig. 4 — Scenario IV-C Variable Solar Irradiance &amp; Power Factor</figcaption></figure>
+          <figure><img src="/results/fig5_dc_offset_comparison.png" alt="DC Offset Comparison Plot" loading="lazy"/><figcaption>Fig. 5 — Scenario IV-E Unbalanced Load + 5A DC Offset Comparison</figcaption></figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Enhanced Power Quality Control using MSOGI-FLL &amp; Notch Filter · Free Open-Source Edition</span>
+    <span class="mono">Ref: IEEE Access, vol. 13, pp. 79430–79443, 2025 (DOI: 10.1109/ACCESS.2025.3565152)</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

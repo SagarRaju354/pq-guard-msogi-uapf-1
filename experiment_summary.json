@@ -1,0 +1,931 @@
+{
+  "runtime_s": 2.504,
+  "system_parameters": {
+    "v_ll_rms": 415.0,
+    "freq_hz": 50.0,
+    "omega_n": 314.1592653589793,
+    "v_dc_ref": 725.0,
+    "c_dc_uf": 9400.0,
+    "kp_dc": 0.314,
+    "ki_dc": 0.11,
+    "l_p_mh": 1.0,
+    "l_s_mh": 4.0,
+    "r_s_ohm": 5.0,
+    "r_p_ohm": 10.0,
+    "c_s_uf": 25.0,
+    "c_p_uf": 10.0,
+    "transformer_kva": 20.0,
+    "load_r_ohm": 15.0,
+    "load_l_mh": 80.0,
+    "load_c_uf": 10.0,
+    "load_nominal_kw": 21.0,
+    "pv_ns": 24,
+    "pv_np": 8,
+    "pv_voc": 36.3,
+    "pv_isc": 7.84,
+    "pv_vmp": 29.0,
+    "pv_imp": 7.35,
+    "pv_nominal_kw": 41.0,
+    "m_damping": 1.414,
+    "k_notch": 0.707,
+    "v_ph_rms": 239.6,
+    "v_ph_peak": 338.85
+  },
+  "summary": [
+    {
+      "scenario": "normal",
+      "filter": "SOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.2,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.99,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 726.4,
+      "v_dc_max": 731.5,
+      "dc_offset_res_a": 0.97,
+      "convergence_ms": 0.0,
+      "state": "NORMAL",
+      "health_score": 99,
+      "alerts": 1
+    },
+    {
+      "scenario": "normal",
+      "filter": "ESOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.2,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 2.0,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 726.4,
+      "v_dc_max": 731.2,
+      "dc_offset_res_a": 4.82,
+      "convergence_ms": 0.0,
+      "state": "NORMAL",
+      "health_score": 99,
+      "alerts": 1
+    },
+    {
+      "scenario": "normal",
+      "filter": "MSOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.2,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 0.63,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 724.8,
+      "v_dc_max": 725.1,
+      "dc_offset_res_a": 0.01,
+      "convergence_ms": 0.0,
+      "state": "NORMAL",
+      "health_score": 100,
+      "alerts": 1
+    },
+    {
+      "scenario": "harmonics",
+      "filter": "SOGI",
+      "compensated": true,
+      "v_thd_before_pct": 40.35,
+      "v_thd_after_pct": 2.67,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 4.4,
+      "pf_uncomp": 0.854,
+      "pf_comp": 0.954,
+      "v_dc_min": 726.0,
+      "v_dc_max": 731.5,
+      "dc_offset_res_a": 2.89,
+      "convergence_ms": 14.8,
+      "state": "COMPENSATED",
+      "health_score": 86,
+      "alerts": 2
+    },
+    {
+      "scenario": "harmonics",
+      "filter": "ESOGI",
+      "compensated": true,
+      "v_thd_before_pct": 40.35,
+      "v_thd_after_pct": 3.55,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 8.01,
+      "pf_uncomp": 0.854,
+      "pf_comp": 0.953,
+      "v_dc_min": 725.6,
+      "v_dc_max": 731.2,
+      "dc_offset_res_a": 6.22,
+      "convergence_ms": 120.0,
+      "state": "CRITICAL",
+      "health_score": 60,
+      "alerts": 2
+    },
+    {
+      "scenario": "harmonics",
+      "filter": "MSOGI",
+      "compensated": true,
+      "v_thd_before_pct": 40.35,
+      "v_thd_after_pct": 0.87,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 2.17,
+      "pf_uncomp": 0.857,
+      "pf_comp": 0.954,
+      "v_dc_min": 724.4,
+      "v_dc_max": 725.5,
+      "dc_offset_res_a": 0.72,
+      "convergence_ms": 10.0,
+      "state": "COMPENSATED",
+      "health_score": 95,
+      "alerts": 2
+    },
+    {
+      "scenario": "sag_swell",
+      "filter": "SOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.46,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 707.2,
+      "v_dc_max": 746.0,
+      "dc_offset_res_a": 2.26,
+      "convergence_ms": 15.0,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 7
+    },
+    {
+      "scenario": "sag_swell",
+      "filter": "ESOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.43,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 707.5,
+      "v_dc_max": 745.9,
+      "dc_offset_res_a": 5.14,
+      "convergence_ms": 80.0,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 7
+    },
+    {
+      "scenario": "sag_swell",
+      "filter": "MSOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 0.61,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 703.8,
+      "v_dc_max": 743.7,
+      "dc_offset_res_a": 1.68,
+      "convergence_ms": 10.0,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 7
+    },
+    {
+      "scenario": "irradiance",
+      "filter": "SOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.77,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 726.2,
+      "v_dc_max": 731.5,
+      "dc_offset_res_a": 0.97,
+      "convergence_ms": 10.0,
+      "state": "NORMAL",
+      "health_score": 99,
+      "alerts": 2
+    },
+    {
+      "scenario": "irradiance",
+      "filter": "ESOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.77,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 726.1,
+      "v_dc_max": 731.2,
+      "dc_offset_res_a": 4.82,
+      "convergence_ms": 180.0,
+      "state": "NORMAL",
+      "health_score": 99,
+      "alerts": 2
+    },
+    {
+      "scenario": "irradiance",
+      "filter": "MSOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 0.59,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 722.0,
+      "v_dc_max": 726.3,
+      "dc_offset_res_a": 0.01,
+      "convergence_ms": 10.0,
+      "state": "NORMAL",
+      "health_score": 100,
+      "alerts": 2
+    },
+    {
+      "scenario": "unbalanced_load",
+      "filter": "SOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.58,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 719.7,
+      "v_dc_max": 734.9,
+      "dc_offset_res_a": 0.01,
+      "convergence_ms": 15.0,
+      "state": "CRITICAL",
+      "health_score": 86,
+      "alerts": 3
+    },
+    {
+      "scenario": "unbalanced_load",
+      "filter": "ESOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.57,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 719.7,
+      "v_dc_max": 734.7,
+      "dc_offset_res_a": 0.01,
+      "convergence_ms": 24.9,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 3
+    },
+    {
+      "scenario": "unbalanced_load",
+      "filter": "MSOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 0.77,
+      "pf_uncomp": 0.857,
+      "pf_comp": 1.0,
+      "v_dc_min": 715.5,
+      "v_dc_max": 733.3,
+      "dc_offset_res_a": 0.16,
+      "convergence_ms": 34.9,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 3
+    },
+    {
+      "scenario": "dc_offset",
+      "filter": "SOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.58,
+      "pf_uncomp": 0.799,
+      "pf_comp": 1.0,
+      "v_dc_min": 719.6,
+      "v_dc_max": 734.9,
+      "dc_offset_res_a": 7.08,
+      "convergence_ms": 140.0,
+      "state": "CRITICAL",
+      "health_score": 86,
+      "alerts": 3
+    },
+    {
+      "scenario": "dc_offset",
+      "filter": "ESOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 1.57,
+      "pf_uncomp": 0.799,
+      "pf_comp": 1.0,
+      "v_dc_min": 719.6,
+      "v_dc_max": 734.6,
+      "dc_offset_res_a": 0.01,
+      "convergence_ms": 24.9,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 3
+    },
+    {
+      "scenario": "dc_offset",
+      "filter": "MSOGI",
+      "compensated": true,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.14,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 0.77,
+      "pf_uncomp": 0.799,
+      "pf_comp": 1.0,
+      "v_dc_min": 715.5,
+      "v_dc_max": 733.2,
+      "dc_offset_res_a": 0.16,
+      "convergence_ms": 34.9,
+      "state": "COMPENSATED",
+      "health_score": 100,
+      "alerts": 3
+    },
+    {
+      "scenario": "harmonics",
+      "filter": "BYPASS",
+      "compensated": false,
+      "v_thd_before_pct": 40.35,
+      "v_thd_after_pct": 40.35,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 31.63,
+      "pf_uncomp": 0.817,
+      "pf_comp": 0.817,
+      "v_dc_min": 724.4,
+      "v_dc_max": 725.5,
+      "dc_offset_res_a": 0.72,
+      "convergence_ms": 10.0,
+      "state": "CRITICAL",
+      "health_score": 12,
+      "alerts": 3
+    },
+    {
+      "scenario": "sag_swell",
+      "filter": "BYPASS",
+      "compensated": false,
+      "v_thd_before_pct": 0.0,
+      "v_thd_after_pct": 0.0,
+      "i_thd_before_pct": 31.63,
+      "i_thd_after_pct": 31.63,
+      "pf_uncomp": 0.857,
+      "pf_comp": 0.857,
+      "v_dc_min": 703.8,
+      "v_dc_max": 743.7,
+      "dc_offset_res_a": 1.68,
+      "convergence_ms": 10.0,
+      "state": "CRITICAL",
+      "health_score": 12,
+      "alerts": 8
+    }
+  ],
+  "sensitivity": [
+    {
+      "m": 0.707,
+      "k": 0.3535,
+      "omega_n": 314.0,
+      "i_thd_after_pct": 0.81,
+      "v_thd_after_pct": 0.14,
+      "dc_offset_res_a": 2.45,
+      "convergence_ms": 55.0
+    },
+    {
+      "m": 1.414,
+      "k": 0.3535,
+      "omega_n": 314.0,
+      "i_thd_after_pct": 0.85,
+      "v_thd_after_pct": 0.14,
+      "dc_offset_res_a": 1.26,
+      "convergence_ms": 45.0
+    },
+    {
+      "m": 2.121,
+      "k": 0.3535,
+      "omega_n": 314.0,
+      "i_thd_after_pct": 0.83,
+      "v_thd_after_pct": 0.14,
+      "dc_offset_res_a": 0.92,
+      "convergence_ms": 45.0
+    },
+    {
+      "m": 1.414,
+      "k": 0.707,
+      "omega_n": 314.0,
+      "i_thd_after_pct": 0.79,
+      "v_thd_after_pct": 0.14,
+      "dc_offset_res_a": 0.16,
+      "convergence_ms": 35.0
+    },
+    {
+      "m": 1.414,
+      "k": 1.414,
+      "omega_n": 314.0,
+      "i_thd_after_pct": 0.95,
+      "v_thd_after_pct": 0.14,
+      "dc_offset_res_a": 0.27,
+      "convergence_ms": 35.0
+    },
+    {
+      "m": 1.414,
+      "k": 0.707,
+      "omega_n": 301.0,
+      "i_thd_after_pct": 0.72,
+      "v_thd_after_pct": 0.14,
+      "dc_offset_res_a": 0.12,
+      "convergence_ms": 35.4
+    }
+  ],
+  "bode_rejection_table": {
+    "labels": [
+      "DC (1 rad/s)",
+      "3rd",
+      "5th",
+      "7th",
+      "9th",
+      "11th",
+      "13th",
+      "17th",
+      "19th"
+    ],
+    "frequencies_rad_s": [
+      1.0,
+      942.5,
+      1570.8,
+      2199.1,
+      2827.4,
+      3455.8,
+      4084.1,
+      5340.7,
+      5969.0
+    ],
+    "g_ip_db": {
+      "SOGI": [
+        -46.9,
+        -6.6,
+        -11.0,
+        -13.9,
+        -16.1,
+        -17.8,
+        -19.3,
+        -21.6,
+        -22.6
+      ],
+      "ESOGI": [
+        -46.9,
+        -6.6,
+        -11.0,
+        -13.9,
+        -16.1,
+        -17.8,
+        -19.3,
+        -21.6,
+        -22.6
+      ],
+      "MSOGI": [
+        -93.9,
+        -13.2,
+        -22.0,
+        -27.8,
+        -32.2,
+        -35.6,
+        -38.5,
+        -43.2,
+        -45.1
+      ]
+    },
+    "g_qp_db": {
+      "SOGI": [
+        3.0,
+        -16.1,
+        -25.0,
+        -30.8,
+        -35.2,
+        -38.6,
+        -41.5,
+        -46.2,
+        -48.1
+      ],
+      "ESOGI": [
+        -46.9,
+        -6.6,
+        -11.0,
+        -13.9,
+        -16.1,
+        -17.8,
+        -19.3,
+        -21.6,
+        -22.6
+      ],
+      "MSOGI": [
+        -93.9,
+        -13.2,
+        -22.0,
+        -27.8,
+        -32.2,
+        -35.6,
+        -38.5,
+        -43.2,
+        -45.1
+      ]
+    }
+  },
+  "bode_fundamental_check": {
+    "SOGI_IP": {
+      "mag": 1.0,
+      "phase_deg": 0.0
+    },
+    "MSOGI_IP": {
+      "mag": 1.0,
+      "phase_deg": 0.0
+    },
+    "SOGI_QP": {
+      "mag": 1.0,
+      "phase_deg": -90.0
+    },
+    "ESOGI_QP": {
+      "mag": 1.0,
+      "phase_deg": -90.0
+    },
+    "MSOGI_QP": {
+      "mag": 1.0,
+      "phase_deg": -90.0
+    }
+  },
+  "stability": [
+    {
+      "controller": "SOGI",
+      "g_ip": {
+        "gm": "inf",
+        "pm": "inf",
+        "hurwitz_stable": true,
+        "max_real_pole": -222.11
+      },
+      "g_qp": {
+        "gm": "inf",
+        "pm": "90.0\u00b0",
+        "hurwitz_stable": true,
+        "max_real_pole": -222.11
+      }
+    },
+    {
+      "controller": "ESOGI",
+      "g_ip": {
+        "gm": "inf",
+        "pm": "inf",
+        "hurwitz_stable": true,
+        "max_real_pole": -222.11
+      },
+      "g_qp": {
+        "gm": "3.83 dB",
+        "pm": "inf",
+        "hurwitz_stable": true,
+        "max_real_pole": -222.11
+      }
+    },
+    {
+      "controller": "MSOGI",
+      "g_ip": {
+        "gm": "inf",
+        "pm": "inf",
+        "hurwitz_stable": true,
+        "max_real_pole": -222.11
+      },
+      "g_qp": {
+        "gm": "3.01 dB",
+        "pm": "inf",
+        "hurwitz_stable": true,
+        "max_real_pole": -222.11
+      }
+    }
+  ],
+  "paper_benchmarks": {
+    "citation": "K. M. Sanjeeva Kumar and S. Das, 'Enhanced Power Quality Control in Grid Tied PVG-UAPF Systems Using a Modified Second Order Generalized Integrator and Notch Filter,' IEEE Access, vol. 13, pp. 79430-79443, 2025.",
+    "doi": "10.1109/ACCESS.2025.3565152",
+    "table2_harmonic_rejection_db": {
+      "labels": [
+        "DC (1 rad/s)",
+        "3rd",
+        "5th",
+        "7th",
+        "9th",
+        "11th",
+        "13th",
+        "17th",
+        "19th"
+      ],
+      "g_ip": {
+        "SOGI": [
+          -47,
+          -6,
+          -11,
+          -14,
+          -16,
+          -18,
+          -19,
+          -21,
+          -22
+        ],
+        "ESOGI": [
+          -47,
+          -6,
+          -11,
+          -14,
+          -16,
+          -18,
+          -19,
+          -21,
+          -22
+        ],
+        "MSOGI": [
+          -116,
+          -35,
+          -44,
+          -50,
+          -55,
+          -58,
+          -61,
+          -66,
+          -68
+        ]
+      },
+      "g_qp": {
+        "SOGI": [
+          3,
+          -16,
+          -24,
+          -31,
+          -35,
+          -38,
+          -41,
+          -46,
+          -48
+        ],
+        "ESOGI": [
+          -54,
+          -7,
+          -11,
+          -14,
+          -16,
+          -18,
+          -19,
+          -22,
+          -23
+        ],
+        "MSOGI": [
+          -107,
+          -19,
+          -28,
+          -33,
+          -38,
+          -42,
+          -44,
+          -49,
+          -51
+        ]
+      }
+    },
+    "table3_stability": [
+      {
+        "controller": "SOGI",
+        "g_ip_gm": "inf",
+        "g_ip_pm": "-180\u00b0",
+        "g_ip_status": "Unstable",
+        "g_qp_gm": "inf",
+        "g_qp_pm": "90\u00b0",
+        "g_qp_status": "Stable"
+      },
+      {
+        "controller": "ESOGI",
+        "g_ip_gm": "inf",
+        "g_ip_pm": "-180\u00b0",
+        "g_ip_status": "Unstable",
+        "g_qp_gm": "2.15 dB",
+        "g_qp_pm": "inf",
+        "g_qp_status": "Stable"
+      },
+      {
+        "controller": "PROPOSED (MSOGI)",
+        "g_ip_gm": "inf",
+        "g_ip_pm": "inf",
+        "g_ip_status": "Fully stable",
+        "g_qp_gm": "2.4 dB",
+        "g_qp_pm": "inf",
+        "g_qp_status": "Fully stable"
+      }
+    ],
+    "table4_complexity": [
+      {
+        "controller": "SOGI-FLL",
+        "add_sub": 5,
+        "mul": 7,
+        "div": 1,
+        "integrators": 3,
+        "cpu_us": 47.63
+      },
+      {
+        "controller": "ESOGI-FLL",
+        "add_sub": 6,
+        "mul": 7,
+        "div": 2,
+        "integrators": 3,
+        "cpu_us": 58.8
+      },
+      {
+        "controller": "PROPOSED (MSOGI)",
+        "add_sub": 9,
+        "mul": 11,
+        "div": 2,
+        "integrators": 5,
+        "cpu_us": 81.73
+      }
+    ],
+    "table5_power_sharing": [
+      {
+        "time_s": "0.4 - 0.5",
+        "irradiance_wm2": 1000,
+        "p_load_kw": 21.0,
+        "p_grid_kw": -19.5,
+        "p_pvg_kw": 41.0
+      },
+      {
+        "time_s": "0.5 - 0.7",
+        "irradiance_wm2": 0,
+        "p_load_kw": 21.0,
+        "p_grid_kw": 21.5,
+        "p_pvg_kw": 0.0
+      },
+      {
+        "time_s": "0.7 - 0.8",
+        "irradiance_wm2": 400,
+        "p_load_kw": 21.0,
+        "p_grid_kw": 5.0,
+        "p_pvg_kw": 16.5
+      }
+    ],
+    "table6_thd_comparison": [
+      {
+        "scenario": "IV-A Grid harmonic distortions",
+        "metric": "Load voltage THD",
+        "sogi": 5.1,
+        "esogi": 3.73,
+        "proposed": 2.04,
+        "uncompensated": 41.95
+      },
+      {
+        "scenario": "IV-A Grid harmonic distortions",
+        "metric": "Grid current THD",
+        "sogi": 6.05,
+        "esogi": 4.73,
+        "proposed": 1.85,
+        "uncompensated": 32.13
+      },
+      {
+        "scenario": "IV-B Asymmetrical sag",
+        "metric": "Load voltage THD",
+        "sogi": 2.44,
+        "esogi": 2.29,
+        "proposed": 1.63,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-B Asymmetrical sag",
+        "metric": "Grid current THD",
+        "sogi": 3.67,
+        "esogi": 3.56,
+        "proposed": 2.34,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-B Asymmetrical swell",
+        "metric": "Load voltage THD",
+        "sogi": 2.12,
+        "esogi": 2.09,
+        "proposed": 1.47,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-B Asymmetrical swell",
+        "metric": "Grid current THD",
+        "sogi": 5.27,
+        "esogi": 4.14,
+        "proposed": 2.4,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-C Variable irradiance",
+        "metric": "Load voltage THD",
+        "sogi": 2.94,
+        "esogi": 2.51,
+        "proposed": 1.58,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-C Variable irradiance",
+        "metric": "Grid current THD",
+        "sogi": 3.88,
+        "esogi": 3.48,
+        "proposed": 1.72,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-D Unbalanced load",
+        "metric": "Load voltage THD",
+        "sogi": 1.52,
+        "esogi": 1.5,
+        "proposed": 1.42,
+        "uncompensated": null
+      },
+      {
+        "scenario": "IV-D Unbalanced load",
+        "metric": "Grid current THD",
+        "sogi": 4.25,
+        "esogi": 3.29,
+        "proposed": 1.83,
+        "uncompensated": null
+      }
+    ],
+    "table7_dc_offset": [
+      {
+        "parameter": "DC offset amplitude",
+        "sogi": "7.3 A",
+        "esogi": "0.6 A",
+        "proposed": "0.2 A"
+      },
+      {
+        "parameter": "Convergence speed",
+        "sogi": "30 ms",
+        "esogi": "50 ms",
+        "proposed": "20 ms"
+      },
+      {
+        "parameter": "THD of i_gr",
+        "sogi": "4.25%",
+        "esogi": "3.29%",
+        "proposed": "1.83%"
+      }
+    ],
+    "table8_sensitivity": [
+      {
+        "m": 0.707,
+        "k": 0.3535,
+        "omega_n": 314,
+        "thd_igr_pct": 1.94,
+        "convergence_ms": 60
+      },
+      {
+        "m": 1.414,
+        "k": 0.3535,
+        "omega_n": 314,
+        "thd_igr_pct": 1.85,
+        "convergence_ms": 55
+      },
+      {
+        "m": 2.121,
+        "k": 0.3535,
+        "omega_n": 314,
+        "thd_igr_pct": 1.84,
+        "convergence_ms": 51
+      },
+      {
+        "m": 1.414,
+        "k": 0.707,
+        "omega_n": 314,
+        "thd_igr_pct": 1.83,
+        "convergence_ms": 20
+      },
+      {
+        "m": 1.414,
+        "k": 1.414,
+        "omega_n": 314,
+        "thd_igr_pct": 1.82,
+        "convergence_ms": 30
+      },
+      {
+        "m": 1.414,
+        "k": 0.707,
+        "omega_n": 301,
+        "thd_igr_pct": 2.02,
+        "convergence_ms": 20
+      }
+    ],
+    "method_notes": [
+      "Eq. (5) in the published PDF contains a denominator typesetting typo (m*omega_n^2*s instead of m*omega_n*s). This engine uses the physically consistent denominator (s^2 + m*omega_n*s + omega_n^2)*(1 + tau*s), which preserves exact unity gain (0 dB) and -90 deg quadrature phase shift at omega_n.",
+      "Eq. (10) in the published PDF writes v_gpb in the alpha positive-sequence term; this engine uses the exact Clarke symmetrical-component identity v_ga+ = 0.5*(v_gpa - v_gqb), v_gb+ = 0.5*(v_gqa + v_gpb).",
+      "Table 2 in the paper reports MSOGI G_IP attenuation ~22 dB deeper than exact analytical Eq. (7) at k=0.707 (identical -40 dB/dec slope). Our Bode Analyzer displays the exact analytical transfer-function curves alongside the published Table 2 reference values for full transparency."
+    ]
+  }
+}
